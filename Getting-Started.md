@@ -1,4 +1,4 @@
-This guide will show you how to use Datapotato for the most common use case of
+This guide will show you how to use datapotato for the most common use case of
 generating and inserting records that have simple relationships. The examples
 will be for a dream journal app.
 
@@ -32,9 +32,9 @@ We're going to use malli. Let's create a schema for user records:
 {:id 37550, :username "EiaB5V3xqYDa11x7rZ"}
 ```
 
-## Configure the potato-db
+## Inserting fixtures
 
-Now we need to tell Datapotato how to generate these records and insert them
+Now we need to tell datapotato how to generate these records and insert them
 into a database. In lieu of an actual database, we're going to use an atom as
 the data store so that you can inspect it and so that you don't have to set up a
 real db. Here's the code:
@@ -43,23 +43,50 @@ real db. Here's the code:
 (def fixture-atom (atom []))
 
 (def potato-schema
-  {:user {:generate {:schema User}}})
+  {:user {:prefix   :u
+          :generate {:schema User}}})
 
 (def potato-db
   {:schema   potato-schema
    :generate {:generator mg/generate}
    :fixtures {:insert da/insert
               :atom   fixture-atom}})
+
+;; populate fixture-atom
+(dc/with-fixtures potato-db
+  (dc/insert-fixtures {:user [{:count 3}]}))
 ```
 
-Starting at the bottom, `potato-db` is a map that includes configuration
-necessary to generate data and insert it.
+Starting at the bottom, the last two lines populate the "database" with user
+records:
+
+```clojure
+[[:user {:id 82, :username "14u0S8q1l6"}]
+ [:user {:id 19591, :username "8Bs2709B0Xqw0qa7oT4VL2u751"}]
+ [:user {:id 269, :username "VKhJ44eSI325np"}]]
+```
+
+`dc/with-fixtures` is a macro that sets some dynamic bindings and does some
+useful bookkeeping. We'll look at the bookkeeping aspect more later.
+
+`dc/insert-fixtures` generates examples and inserts them. Here it's taking a
+single argument, `{:user [{:count 3}]}`, which is a query that describes the
+type of records to insert, and how many of them. We'll look at the query syntax
+in a bit more detail later in this guide.
+
+Next we have `potato-db`, a map that includes configuration necessary to
+generate data and insert it.
 
 Its `:schema` key references `potato-schema`, a map that describes the _ent
-types_ in your system (in this case, `:user`), how to generate examples with
-them (`{:generate {:schema User}}`), and how generated entities reference each
-other (you'll see this in an upcoming sections). You can think of ent types as
-corresponding to database tables.
+types_ in your system (in this case, `:user`). You can think of ent types as
+corresponding to database tables. `:generate {:schema User}` shows how to
+specify what schema to use to generate examples.
+
+Ent types need a `:prefix`, specified above with `:prefix :u`. This is by
+potato-db to assign names to every entity it generates. For example, if you
+generate three entites, they'll be named `:u0`, `:u1`, and `:u2`. These names
+are used internally, but you'll also soon see how you can use them to retrieve
+the values datapotato generates.
 
 `potato-db`'s `:generate` key configures the generator function to use with
 `{:generator mg/gen}`. For clojure.spec, this would probably be `{:generator
@@ -71,4 +98,7 @@ your datastore; in this case, we're using a function that datapotato ships with,
 `da/insert`. This function expects your atom to be specified under the `:atom`
 key.
 
-## Insert fixtures
+## Queries
+
+
+
