@@ -50,6 +50,7 @@ real db. Here's the code:
   {:schema   potato-schema
    :generate {:generator mg/generate}
    :fixtures {:insert da/insert
+              :setup  (fn [_] (reset! fixture-atom []))
               :atom   fixture-atom}})
 
 ;; populate fixture-atom
@@ -67,10 +68,12 @@ records:
 ```
 
 `dc/with-fixtures` is a macro that sets some dynamic bindings and does some
-useful bookkeeping. We'll look at the bookkeeping aspect more later.
+useful bookkeeping, including calling the `:setup` function before evaluating
+the rest of its body. In this case, the `:setup` function calls `reset!`
+on the `fixture-atom`, removing previously-inserted data.
 
 `dc/insert-fixtures` generates examples and inserts them. Here it's taking a
-single argument, `{:user [{:count 3}]}`, which is a query that describes the
+single argument, `{:user [{:count 3}]}`, which is a __query_ that describes the
 type of records to insert, and how many of them. We'll look at the query syntax
 in a bit more detail later in this guide.
 
@@ -98,7 +101,71 @@ your datastore; in this case, we're using a function that datapotato ships with,
 `da/insert`. This function expects your atom to be specified under the `:atom`
 key.
 
+## Hierarchical Records
+
+Let's expand this to insert some dream journal entries. We'll need to add
+`DreamJournal` and an `Entry` malli schemas:
+
+```clojure
+(def DreamJournal
+  [:map
+   [:id pos-int?]
+   [:owner-id pos-int?]
+   [:dream-journal-name string?]])
+
+(def Entry
+  [:map
+   [:id pos-int?]
+   [:dream-journal-id pos-int?]
+   [:content string?]])
+```
+
+We also need to update our `potato-schema` to include these new ent types:
+
+```clojure
+(def potato-schema
+  {:user          {:prefix   :u
+                   :generate {:schema User}}
+   :dream-journal {:prefix    :dj
+                   :generate  {:schema DreamJournal}
+                   :relations {:owner-id [:user :id]}}
+   :entry         {:prefix    :e
+                   :generate  {:schema Entry}
+                   :relations {:dream-journal-id [:dream-journal :id]}}})
+```
+
+New here is the `:relations` key. This is used to set the correct values for
+generated examples, and to ensure that records are inserted in the correct order.
+
+For example, when a `:dream-journal` record gets generated, its `:owner-id` is
+initially a random integer. However, you need its value to be the `:id` of the
+`:user` that it belongs to. The config `:relations {:owner-id [:user :id]}` is
+you tell datapotato about this relationship. Its how you tell datapotato, "When
+you generate a `:dream-journal`, make sure you first generate a `:user`, and
+that you set the `:dream-journal`'s `:owner-id` to the `:user`'s `:id`".
+
+The same logic applies for `:entry`. You can see this when inserting entries:
+
+```clojure
+(dc/with-fixtures potato-db
+  (dc/insert-fixtures {:entry [{:count 2}]}))
+
+@fixture-atom
+;; =>
+[[:user {:id 2, :username "xl2gQGY2lW"}]
+ [:dream-journal {:id 10, :owner-id 2, :dream-journal-name "80i1bP5a203qBjd0ODlaIzKZ5U"}]
+ [:entry {:id 43075646, :dream-journal-id 10, :content "1bSkEEu1s2An2"}]
+ [:entry {:id 10710, :dream-journal-id 10, :content "PGqa4C10"}]]
+```
+
+A `:user` is inserted first, then `:dream-journal`, then two `:entry` records.
+You only specified that you wanted two `:entry` records, but because you
+specified `:relations` datapotato knew that you also had to create a
+`:dream-journal` and a `:user`. Note that only one `:dream-journal` was created;
+datapotato will only generate and insert the minimum records needed to satisfy
+your request.
+
+## Cleaning up IDs
+
 ## Queries
-
-
 
