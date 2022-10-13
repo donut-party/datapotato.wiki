@@ -1,11 +1,8 @@
-This guide will show you how to use datapotato for the most common use case of
-generating and inserting records that have simple relationships. The examples
-will be for a dream journal app.
+This guide will show you how to use datapotato to generate and insert records
+that have simple relationships. We'll be working with a "database" for a dream
+journal application, because dreams are neat.
 
-* Create a data generating schema
-* Configure the potato-db
-
-## Create a data generating schema
+## Create a schema to generate data
 
 To get started, we'll need a way to generate example records. Libraries like
 [clojure.spec](https://clojure.org/guides/spec) and
@@ -165,7 +162,53 @@ specified `:relations` datapotato knew that you also had to create a
 datapotato will only generate and insert the minimum records needed to satisfy
 your request.
 
+## Queries and overwriting generated data
+
+Let's take a closer look at how we specified what to generate and insert:
+
+```clojure
+(dc/with-fixtures potato-db
+  (dc/insert-fixtures {:entry [{:count 2}]}))
+```
+
+The map `{:entry [{:count 2}]}` is a _query_. The basic structure of a query is
+
+```clojure
+{ent-type [query-term-1 query-term-2]}
+```
+
+`ent-type` is a keyword like `:user` or `:dream-journal` that you've included in
+your potato schema. _Query terms_ are maps that let you configure the behavior
+of data generation and insertion:
+
+* The `:count` key specifies how many records to generate and insert
+* The `:generate` key lets you specify constant values to use when generating
+  and inserting records, overriding the generated values
+
+For example:
+
+```clojure
+{:entry [{:generate {:content "hotdogs again."}}]}
+```
+
+This creates a single entry, with `"hotdogs again."` as the value of `:content`
+instead of an auto-generated value. Note that the `:count` key is missing. Its
+default value is `1`.
+
+You can include more than one entity type in a query: 
+
+```clojure
+{:user  [{:count 3}]
+ :entry [{:count 1}]}
+```
+
+You can also include more than one query term for an entity type:
+
+```clojure
+{:user [{:username "val"} {:username "kilmer"}]}
+```
+
+This will create two users, one with the username `"val"` and the other with the
+username `"kilmer"`.
+
 ## Cleaning up IDs
-
-## Queries
-
