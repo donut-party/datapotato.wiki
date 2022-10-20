@@ -120,9 +120,19 @@ One way to is to rely on the return value from `insert-fixtures`:
 {:u0 {:id 2, :username "72KNO1fX0fi79wk1XqPC"}}
 ```
 
-`insert-fixtures` returns a map where they keys are _ent-id_s, and the value is
-the inserted record. `ent-id`s are automatically generated
+`insert-fixtures` returns a map where the key are _ent-id_s, and the value is
+the inserted record. `ent-id`s are automatically generated using the pattern
+`:{prefix}{int}`. The `:prefix` for `:user` is `:u`, so when datapotato
+generates users it names them `:u0`, `:u1`, `:u2`, etc. So, while records are
+generated randomly, the _identifiers_ for those records are generated
+deterministically. Therefore, you can write code like this:
 
+```clojure
+(dc/with-fixtures potato-db
+  (let [{:keys [u0]} (dc/insert-fixtures {:user [{:count 1}]})]
+    (test-api-call {:method :get
+                    :uri    (str "/users/" (:id u0))})))
+```
 
 ## Hierarchical Records
 
@@ -214,7 +224,8 @@ of data generation and insertion:
 For example:
 
 ```clojure
-{:entry [{:generate {:content "hotdogs again."}}]}
+(dc/with-fixtures potato-db
+  (dc/insert-fixtures {:entry [{:generate {:set {:content "hotdogs again."}}}]}))
 ```
 
 This creates a single entry, with `"hotdogs again."` as the value of `:content`
@@ -224,8 +235,9 @@ default value is `1`.
 You can include more than one entity type in a query: 
 
 ```clojure
-{:user  [{:count 3}]
- :entry [{:count 1}]}
+(dc/with-fixtures potato-db
+  (dc/insert-fixtures {:user  [{:count 3}]
+                       :entry [{:count 1}]}))
 ```
 
 You can also include more than one query term for an entity type:
@@ -237,6 +249,55 @@ You can also include more than one query term for an entity type:
 This will create two users, one with the username `"val"` and the other with the
 username `"kilmer"`.
 
-## Cleaning up IDs
+## Predictable generated primary keys
+
+When you're generating records to be inserted in a database, you want to avoid
+generating two records with the same primary key. You can accomplish this by
+creating a custom generator and using that in your schemas:
+
+```clojure
+(require '[clojure.test.check.generators :as gen :include-macros true])
+
+(def id-atom (atom 0))
+(def monotonic-id-gen
+  (gen/fmap (fn [_] (swap! id-atom inc)) (gen/return nil)))
+  
+(def ID
+  [:and {:gen/gen monotonic-id-gen} pos-int?])
+
+(def User
+  [:map
+   [:id ID]
+   [:username string?]])
+
+
+(def potato-schema
+  {:user          {:prefix   :u
+                   :generate {:schema User}}})
+
+(def potato-db
+  {:schema   potato-schema
+   :generate {:generator mg/generate}
+   :fixtures {:insert da/insert
+              :setup  (fn [_]
+                        (reset! fixture-atom [])
+                        (reset! id-atom 0))
+              :atom   fixture-atom}})
+```
+
+We use generator `monotonic-id-gen` to incremement an integer stored in
+`id-atom` and use the return value. In `potato-db`, we've updated `:setup` to
+reset `id-atom` to 0. Now when you insert data, the ids are guaranteed to be
+unique:
+
+```clojure
+(dc/with-fixtures potato-db
+  (dc/insert-fixtures {:user [{:count 3}]}))
+ 
+ ;; =>
+{:u0 #:user{:id 2, :username "RS6IQtPY1FNM247"},
+ :u1 #:user{:id 1, :username "A47yjO"},
+ :u2 #:user{:id 3, :username "a4SjZtyJk58LJ0g8W"}}
+ ```
 
 ## Next steps
