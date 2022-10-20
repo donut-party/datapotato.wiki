@@ -301,3 +301,6 @@ unique:
  ```
 
 ## Next steps
+
+* See [[database integration]] for instructions on working with datomic,
+  next-jdbc, xtdb, or the database of your choice
