@@ -34,7 +34,12 @@ We're going to use malli. Let's create a schema for user records:
 Now we need to tell datapotato how to generate these records and insert them
 into a database. In lieu of an actual database, we're going to use an atom as
 the data store so that you can inspect it and so that you don't have to set up a
-real db. Here's the code:
+real db.
+
+> NOTE see [[Database Integration]] for instructions on how to get running with
+> an actual database.
+
+Here's the code:
 
 ```clojure
 (def fixture-atom (atom []))
@@ -97,6 +102,27 @@ used to insert each example record individually. This function is specific to
 your datastore; in this case, we're using a function that datapotato ships with,
 `da/insert`. This function expects your atom to be specified under the `:atom`
 key.
+
+## `insert-fixtures` return value
+
+Because Malli and clojure.spec generate random data, it can be unclear how to
+use this data in tests. For example, say you're testing an api endpoint for
+`/user/{:user-id}`. You want to first insert a user record, and then you need
+the user's ID for the input. How do you get it?
+
+One way to is to rely on the return value from `insert-fixtures`:
+
+```clojure
+(dc/with-fixtures potato-db
+  (dc/insert-fixtures {:user [{:count 1}]}))
+  
+;; =>
+{:u0 {:id 2, :username "72KNO1fX0fi79wk1XqPC"}}
+```
+
+`insert-fixtures` returns a map where they keys are _ent-id_s, and the value is
+the inserted record. `ent-id`s are automatically generated
+
 
 ## Hierarchical Records
 
@@ -212,3 +238,5 @@ This will create two users, one with the username `"val"` and the other with the
 username `"kilmer"`.
 
 ## Cleaning up IDs
+
+## Next steps
