@@ -218,14 +218,14 @@ your potato schema. _Query terms_ are maps that let you configure the behavior
 of data generation and insertion:
 
 * The `:count` key specifies how many records to generate and insert
-* The `:generate` key lets you specify constant values to use when generating
+* The `:set` key lets you specify constant values to use when generating
   and inserting records, overriding the generated values
 
 For example:
 
 ```clojure
 (dc/with-fixtures potato-db
-  (dc/insert-fixtures {:entry [{:generate {:set {:content "hotdogs again."}}}]}))
+  (dc/insert-fixtures {:entry [{:set {:content "hotdogs again."}}]}))
 ```
 
 This creates a single entry, with `"hotdogs again."` as the value of `:content`
