@@ -300,6 +300,12 @@ unique:
  :u2 #:user{:id 3, :username "a4SjZtyJk58LJ0g8W"}}
  ```
 
+## Testing Random Data
+
+Nubanks [matcher combinators](https://github.com/nubank/matcher-combinators)
+library is useful for testing random data where you care more about the
+properties of the data than the exact values.
+
 ## Next steps
 
 * See [[database integration]] for instructions on working with datomic,
