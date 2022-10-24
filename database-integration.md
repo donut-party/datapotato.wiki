@@ -119,6 +119,10 @@ The default method for `get-inserted` will return the return value from
 `next.jdbc.sql/insert!`. For some databases, like postgres, this is the full
 record that exists in the database.
 
+[Consult the
+source](https://github.com/donut-power/datapotato/blob/main/datapotato-next-jdbc/src/donut/datapotato/next_jdbc.clj)
+to see how `get-inserted` is dispatched and what arguments it takes.
+
 ### Write tests
 
 Now you're ready to use datapotato in tests:
@@ -278,5 +282,63 @@ Now you're ready to use datapotato in tests:
 Now you're cooking with potatoes!
 
 ## Writing your own integration
+
+Writing your own integration means configuring your potato-db so that
+`datapotato.core/with-fixtures` and `datapotato.core/insert-fixtures` will work.
+
+The `with-fixtures` macro is responsible for:
+
+* Calling the function under `[:fixtures :get-connection]` to get a connection
+  and binding the connection to `datapotato.core/*connection*`
+* Calling the function under `[:fixtures :setup]`
+
+`insert-fixtures` relies on a function defined at `[:fixtures :insert]`, calling
+it for every record that needs to get inserted. It takes two arguments:
+
+To do that, you need to add a map under the `:fixtures` key of your potato-db
+with the following keys:
+
+* `potato-db` - the first argument is the potato-db itself. You can use this
+  to look up values under `:fixtures`, including a `:connection` key gets
+  populated by the `with-fixtures` macro.
+* `visit-data` - this is a map with the following keys:
+  * `:visit-val` - this is the data to be inserted
+  * `:query-opts` - explained more below
+  * `:visit-visit-query-opts` - explained more below
+
+For reference, here's how the datomic `insert` function is defined:
+  
+```clojure
+(defn insert
+  [{{:keys [connection]} dc/fixtures-visit-key :as _potato-db}
+   {:keys [visit-val] :as _visit-data}]
+  (let [result @(d/transact connection [visit-val])
+        dbid (first (vals (:tempids result)))]
+      (assoc (d/pull (d/db connection) '[*] dbid)
+           :db/id dbid)))
+```
+
+### `:query-opts` and `:visit-query-opts`
+
+`:query-opts` and `:visit-query-opts` allow you refine how your data is inserted
+and generated. They refer to the values passed in to your datapotato query:
+
+```clojure
+(dc/insert {:users {:fixtures {:option-a "whatever"}
+                    :other-opts {:option-b "bloop"}}})
+```
+
+For the query above, `:query-opts` would be the map
+
+```clojure
+{:fixtures {:option-a "whatever"}
+            :other-opts {:option-b "bloop"}}
+```
+
+and `:visit-query-opts` would be the map
+
+```clojure
+{:option-a "whatever"}
+```
 
 ## Configuring insertion
