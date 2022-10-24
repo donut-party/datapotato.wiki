@@ -38,7 +38,7 @@ Next, you'll want to include the following namespaces in your test namespace:
 ```
 [donut.datapotato.core :as dc]
 [donut.datapotato.next-jdbc :as dnj]
-[matcher-combinators.test]
+[matcher-combinators.test] ;; optional
 [next.jdbc :as jdbc]
 [next.jdbc.sql :as sql]
 ```
@@ -60,7 +60,7 @@ Then define a `potato-db`:
 
 1. Your `potato-schema` should be defined. See [[Getting Started]] for an
    explanation of potato-schemas.
-2. See [[Getting Started]] data generation config details
+2. See [[Getting Started]] for data generation config details
 3. Here we're constructing the configuration for `:fixtures` by merging
    `dnj/config` with some project-specific values. `dnj/config` includes the
    keys `:insert`, `:get-connection`, and `:close-connection`.
@@ -93,6 +93,10 @@ Then define a `potato-db`:
 
 ### _OPTIONAL_ define a `get-inserted` method
 
+> **NOTE:** If you use a popular database like postgres, mysql, or sqlite, this
+> section probably isn't relevant to you. If things aren't working as expected,
+> this is a good place to start.
+
 Datapotato and its database-specific helper libraries have to handle a very
 specific use case: setting foreign key values based on the data that actually
 exists *in the database*. Datapotato must handle this scenario because sometimes
@@ -111,11 +115,13 @@ the database. The retrieved record is then used to set foreign keys.
 `get-inserted` is a multimethod because the method for retrieving a record after
 insertion varies across database vendors (postgres, sqlite, etc).
 
-The default method for `get-inserted` simply returns the TODO 
+The default method for `get-inserted` will return the return value from
+`next.jdbc.sql/insert!`. For some databases, like postgres, this is the full
+record that exists in the database.
 
 ### Write tests
 
-Now you're ready to use datapotato in a test:
+Now you're ready to use datapotato in tests:
 
 ```clojure
 (deftest inserts-simple-generated-data
@@ -126,24 +132,150 @@ Now you're ready to use datapotato in a test:
                 (sql/query dc/*connection* ["SELECT * FROM users"])))))
 ```
 
-Note the reliance on the `dc/*connection*` dynamic var. This is set by the
-`with-fixtures` macro.
-
-### dnj/config
-
-
+Now you're cooking with potatoes!
 
 ## datomic
 
-To use the datomic, first add the library `party.donut/datapotato-datomic` to
-your dependencies. Its version number should match datapotato's version number.
+To use the datomic helper, first add the library
+`party.donut/datapotato-datomic` to your dependencies. Its version number should
+match datapotato's version number.
+
+### Require namespaces
+
+Next, you'll want to include the following namespaces in your test namespace:
+
+```
+[datomic.api :as d]
+[donut.datapotato.core :as dc]
+[donut.datapotato.datomic :as dd]
+[matcher-combinators.test] ;; optional
+```
+
+### Define `potato-db`
+
+Then define a `potato-db`:
+
+```clojure
+(def uri "datomic:mem://datapotato-test") ;; <1>
+(def potato-db
+  {:schema   schema ;; <2>
+   :generate {:generator mg/generate} ;; <3>
+   :fixtures {:insert
+              dd/insert ;; <4>
+
+              :get-connection ;; <5>
+              (fn get-connection [_]
+                (d/delete-database uri)
+                (d/create-database uri)
+                (d/connect uri))
+
+              :setup ;; <6>
+              (fn setup [{:keys [fixtures]}]
+                ;; set up database
+                @(d/transact
+                  dc/*connection*
+                  []))}})
+```
+
+1. In this example we connect to an in-memory datomic database
+2. Your `potato-schema` should be defined. See [[Getting Started]] for an
+   explanation of potato-schemas.
+3. See [[Getting Started]] for data generation config details
+4. We call the helper `donut.datapotato.datomic/insert` to insert records
+5. `:get-connection` is a function that takes the potato-db as its argument and
+   that should return a JDBC connection. The `with-fixtures` macro binds the
+   `dc/*connection*` dynamic var to the value returned by `:get-connection`.
+6. You can write a `:setup` function to set up your datomic db.
+
+### Write tests
+
+Now you're ready to use datapotato in tests:
+
+```clojure
+(defn q
+  "lil helper helpin out"
+  [connection query]
+  (->> (d/q query (d/db connection))
+       (map first)
+       (sort-by :db/id)))
+
+(deftest inserts-simple-generated-data
+  (dc/with-fixtures potato-db
+    (dc/insert-fixtures {:user [{:count 2}]})
+    (is (match? [{:db/id 17592186045418 :user/username string?}
+                 {:db/id 17592186045420 :user/username string?}]
+                (q dc/*connection*
+                   '{:find  [(pull ?u [*])]
+                     :where [[?u :user/username]]})))))
+```
 
 
 ## xtdb
 
-To use the datomic, first add the library `party.donut/xtdb` to your
+To use the xtdb helper, first add the library `party.donut/datapotato-xtdb` to your
 dependencies. Its version number should match datapotato's version number.
 
+### Require namespaces
+
+Next, you'll want to include the following namespaces in your test namespace:
+
+```
+[donut.datapotato.core :as dc]
+[donut.datapotato.xtdb :as dxtdb]
+[matcher-combinators.test] ;; optional
+[xtdb.api :as xt]
+```
+
+### Define `potato-db`
+
+Then define a `potato-db`:
+
+```
+(def node-atom (atom nil)) <1>
+
+(def potato-db
+  {:schema   potato-schema ;; <2>
+   :generate {:generator mg/generate} ;; <3>
+   :fixtures {:insert         dxtdb/insert <4>
+              :get-connection (fn get-connection [_]
+                                (when-let [node @node-atom]
+                                  (.close node))
+                                (reset! node-atom (xt/start-node {}))
+                                @node-atom)}}) ;; <5>
+```
+
+1. This atom stores the connection to an xtdb node
+2. Your `potato-schema` should be defined. See [[Getting Started]] for an
+   explanation of potato-schemas.
+3. See [[Getting Started]] for data generation config details
+4. We call the helper `donut.datapotato.xtdb/insert` to insert records
+5. `:get-connection` is a function that takes the potato-db as its argument and
+   that should return a JDBC connection. The `with-fixtures` macro binds the
+   `dc/*connection*` dynamic var to the value returned by `:get-connection`.
+   Here, the "connection" is an XTDB in-memory node.
+
+### Write tests
+
+Now you're ready to use datapotato in tests:
+
+```clojure
+(defn q
+  "query helper for tests"
+  [query]
+  (->> (xt/q (xt/db dc/*connection*) query)
+       (map first)
+       (sort-by :xt/id)))
+
+(deftest inserts-simple-generated-data
+  (dc/with-fixtures potato-db
+    (dc/insert-fixtures {:user [{:count 2}]})
+    (is (match? [{:xt/id 1 :user/username string?}
+                 {:xt/id 2 :user/username string?}]
+                (q '{:find  [(pull ?u [*])]
+                     :where [[?u :user/username]]})))))
+```
+
+Now you're cooking with potatoes!
 
 ## Writing your own integration
 
