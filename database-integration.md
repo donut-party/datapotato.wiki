@@ -342,3 +342,27 @@ and `:visit-query-opts` would be the map
 ```
 
 ## Configuring insertion
+
+If for some reason you need to use different databases per entity type or even
+per entity, you can override the potato-db-wide configuration in your
+`potato-schema` and even in your queries. Here's what that could look like:
+
+
+```clojure
+(def potato-db
+  {:schema   {:user          {:prefix   :u
+                              :generate {:schema User}
+                              :fixtures {:insert custom-insert}}
+              :dream-journal {:prefix   :dj
+                              :generate {:schema DreamJournal}}
+              :entry         {:prefix   :e
+                              :generate {:schema Entry}}}
+   :fixtures {:insert donut.datapotato.datomic/insert}})
+
+
+(dc/with-fixtures
+  (dc/insert {:entry [{:fixtures {:insert custom-dream-journal-insert}}]}))
+```
+
+In this example, a custom insert is defined for users at the potato-schema
+level, and a custom insert function is defined for entries at the query level.
