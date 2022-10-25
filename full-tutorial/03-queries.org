@@ -1,0 +1,67 @@
+You specify what ents should get generated with /queries/. A query will always
+rseult in the minimum number of ents needed to satisfy a query. Let's look at an
+example:
+
+#+BEGIN_SRC clojure
+(ns reifyhealth.datapotato-tutorial.03
+  (:require [donut.datapotato.core :as dc]
+            [loom.io :as lio]))
+
+(def schema
+  {:user {:prefix :u}
+   :post {:prefix    :p
+          :relations {:owner-id [:user :id]}}})
+
+(defn ex-01
+  []
+  (dc/add-ents {:schema schema} {:post [[2]]}))
+#+END_SRC
+
+In ~ex-01~, the query passed to ~dc/add-ents~ is ~{:post [{:count 2}]}~. This is
+like saying, /I want two ~:posts~. Create an ent-db with the minimum ents needed
+so that I can retrieve them./ Because ~:post~ ents must refer to a ~:user~,
+Datapotato generates the ~:user~ ent ~:u0~. Datapotato only generates one
+~:user~, not two, because it's possible for two separate posts to have the same
+owner; therefore one user is the minimum needed to satisfy the query.
+
+Queries are maps, where each key is the name of an ent type, and each value is a
+vector of /query terms/. In the query ~{:post [{:count 2}]}~, ~:post~ is an ent type
+and ~{:count 2}~ is a query term.
+
+Query terms are maps. The ~:count~ key specifies how many ents to create.
+
+With ~{:count 2}~ you're instructing SM to generate 2 ents of the given ent
+type, and to name them according to the default naming system. As we saw in the
+last section, datapotato names ents by appending an index to the ent type's
+~:prefix~. The ~:prefix~ for ~:post~ is ~:p~, so the ~:post~ ents are named
+~:p0~ and ~:p1~. Figuring out what to name your test data is one of the tedious
+aspects of testing that datapotato handles for you.
+
+NOTE: If you've migrated to datapotato from specmonstah, you'll also query terms
+that look like `[2]`. This is equivalent to a query term of `{:count 2}`.
+
+On the other hand, if you /do/ want to name an ent, you can provide a keyword as
+the first element in the query term, as in ~ex-02~:
+
+#+BEGIN_SRC clojure
+(defn ex-02
+  []
+  (dc/add-ents {:schema schema} {:user [{:ent-name :admin}]}))
+
+(dc/view (ex-02))
+#+END_SRC
+
+Here, you're naming a ~:user~ ent ~:admin~. This can help communicate intent to
+test readers and can help you keep track of what's what when your queries grow
+more complicated. Note that a query term like ~{:count 2, :ent-name :admin}~ is
+invalid and will result in an exception, as you can't have more than two ents
+with the same name.
+
+You can add as many query terms to an ent type as you want:
+
+#+BEGIN_SRC clojure
+(defn ex-03
+  []
+  (dc/add-ents {:schema schema} {:post [{:count 3}
+                                        {:ent-name :most-favorited-post}]}))
+#+END_SRC
