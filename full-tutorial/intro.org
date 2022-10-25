@@ -15,3 +15,9 @@ including:
   with a record that has the keys ~:watch/watched~ and ~:watch/watcher~. When
   generating such records you might want to specify whether the record that
   ~:watch/watched~ refers to is a post or a topic. Datapotato lets you do this.
+
+This tutorial will take about an hour, perhaps two. I get that that's a pretty
+big time investment. My hope is that, in the long run, datapotato will save you
+much more than that by eliminating busywork and helping you avoid making errors.
+
+- [[01 Potato DB]]
