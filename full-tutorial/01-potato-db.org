@@ -1,1 +1,109 @@
-#+title: 01 Potato DB
+In this section you'll learn about the potato db, which is central to how
+datapotato works. To start, open [[https://github.com/donut-power/datapotato/blob/main/docs/tutorial/donut/datapotato_tutorial/01.clj][donut.datapotato-tutorial.01]]. It looks like
+this:
+
+#+BEGIN_SRC clojure
+(ns donut.datapotato-tutorial.01
+  (:require [donut.datapotato.core :as dc]))
+
+(def potato-schema
+  {:user {:prefix :u}})
+
+(def potato-db
+  {:schema potato-schema})
+
+(defn ex-01
+  []
+  (dc/add-ents potato-db {:user [{:count 3}]}))
+#+END_SRC
+
+datapotato works by constructing a graph whose nodes correspond to the fixture
+records we want to insert. That graph (plus the schema used to construct the
+graph) is stored in a Clojure map that we refer to as the /potato db/. One way
+to look at this is that datapotato first populates its internal graph "database"
+(using that term very loosely) with data that it can then use to populate the
+real database you're using for your tests.
+
+In the example above, you're using ~dc/add-ents~ to perform a fundamental
+datapotato operation: adding an /ent graph/ to a potato db. The function takes
+two arguments: a /potato-db/ and a /query/ to generate ents. (Queries are
+covered in section 03 of the tutorial). An /ent/ is a node in this graph, and it
+corresponds to a record to be inserted. In this case, we generated three ~:user~
+ents, which will later allow us to insert three user records in your test db.
+
+The map ~{:schema potato-schema}~ is a valid potato db. It's an potato db with
+no ents added. ~dc/add-ents~ generates the ent graph, and returns a new potato
+db:
+
+#+BEGIN_SRC clojure
+(ex-01) ;=>
+{:schema {:user {:prefix :u}}
+ :data {:nodeset #{:u1 :u0 :u2 :user}
+        :adj {:user #{:u1 :u0 :u2}}
+        :in {:u0 #{:user} :u1 #{:user} :u2 #{:user}}
+        :attrs {:user {:type :ent-type}
+                :u0 {:type :ent, :index 0, :ent-type :user, :query-term [3]}
+                :u1 {:type :ent, :index 1, :ent-type :user, :query-term [3]}
+                :u2 {:type :ent, :index 2, :ent-type :user, :query-term [3]}}}
+ ;; plus more, removed for clarity
+ }
+#+END_SRC
+
+The ent graph is stored under the ~:data~ key of the potato db. The graph stores
+ent nodes, their relationships, and their /ent attributes/. In this potato db
+there are three users, ~:u0~, ~:u1~, and ~:u2~. There aren't any ent
+relationships because our schema didn't specify any, but each ent does have
+attributes: ~:type~, ~:index~, ~:ent-type~, and ~:query-term~. These are /ent
+attributes/, which are used internally. They're distinct from whatever /business
+attributes/ you want to insert in a database. Business attributes are related to
+whatever domain you're modeling; for users, these might include name, username,
+email address, and so forth. As you go through the tutorial, you'll see how a
+lot of datapotato functions involve reading and updating ents' attributes.
+
+The schema is stored under the ~:schema~ key of the potato db. In this case, the
+schema is ~{:user {:prefix :u}}~, which is as simple a schema as possible. In
+later sections, you'll learn more about schemas and how they're used to define
+relationships and constraints among ents.
+
+It happens that the ent graph is produced by [[https://github.com/aysylu/loom][loom]], a sweet little library for
+working with graphs. datapotato doesn't try to hide this implementation detail
+from you: it's entirely possible you'll want to use one of loom's many useful
+graph functions to interact with the potato db's data. You might, for instance,
+want to render the graph as an image. Try this in your REPL:
+
+#+BEGIN_SRC clojure
+(lio/view (:data (ex-01)))
+#+END_SRC
+
+While it's useful to know that datapotato's ent graph is implemented using loom,
+if you're using datapotato in the REPL then viewing the entire raw loom graph is
+often overwhelming and unnecessary. The following functions help you project a
+more useful view of the potato db:
+
+#+BEGIN_SRC clojure
+(-> (ex-01)
+    (dc/ents-by-type))
+
+(-> (ex-01)
+    (dc/ent-relations :u0))
+
+(-> (ex-01)
+    (dc/all-ent-relations))
+#+END_SRC
+
+I encourage you to try these functions out in the REPL. Some of them reveal
+information about ent relationships and so will only be useful when we're
+working with more than one ent type; try those functions out in the next section
+as well as you can get a better idea of what they do.
+
+It's unlikely that you'll need to call the ~add-ents~ function directly.
+Instead, you'll work with the ~generate~ and ~insert~ functions, which call
+~add-ents~ for you. Knowing about this lower-level details equips you to
+~add-ents~ works will equip you for exploring the rest of the lower-level
+details.
+
+Adding ents to a potato db is the first step whenever you're using datapotato,
+even if that step is taken internally by one of datapotato's helpers. The two
+main ingredients for building a potato db are the /query/ and /potato schema/.
+In the next section, we'll explain how schemas work, and section 3 will explain
+queries.
