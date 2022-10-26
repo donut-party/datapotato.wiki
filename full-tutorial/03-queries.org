@@ -1,20 +1,20 @@
 You specify what ents should get generated with /queries/. A query will always
-rseult in the minimum number of ents needed to satisfy a query. Let's look at an
+result in the minimum number of ents needed to satisfy a query. Let's look at an
 example:
 
 #+BEGIN_SRC clojure
-(ns reifyhealth.datapotato-tutorial.03
+(ns donut.datapotato-tutorial.03
   (:require [donut.datapotato.core :as dc]
             [loom.io :as lio]))
 
-(def schema
+(def potato-schema
   {:user {:prefix :u}
    :post {:prefix    :p
           :relations {:owner-id [:user :id]}}})
 
 (defn ex-01
   []
-  (dc/add-ents {:schema schema} {:post [[2]]}))
+  (dc/add-ents potato-db {:post [{:count 2}]}))
 #+END_SRC
 
 In ~ex-01~, the query passed to ~dc/add-ents~ is ~{:post [{:count 2}]}~. This is
@@ -38,21 +38,21 @@ last section, datapotato names ents by appending an index to the ent type's
 aspects of testing that datapotato handles for you.
 
 NOTE: If you've migrated to datapotato from specmonstah, you'll also query terms
-that look like `[2]`. This is equivalent to a query term of `{:count 2}`.
+that look like ~[2]~. This is equivalent to a query term of ~{:count 2}~.
 
-On the other hand, if you /do/ want to name an ent, you can provide a keyword as
-the first element in the query term, as in ~ex-02~:
+If you want to name an ent, you can provide a keyword as the first element in
+the query term, as in ~ex-02~:
 
 #+BEGIN_SRC clojure
 (defn ex-02
   []
-  (dc/add-ents {:schema schema} {:user [{:ent-name :admin}]}))
+  (dc/add-ents potato-db {:user [{:ent-name :admin}]}))
 
 (dc/view (ex-02))
 #+END_SRC
 
 Here, you're naming a ~:user~ ent ~:admin~. This can help communicate intent to
-test readers and can help you keep track of what's what when your queries grow
+code readers and can help you keep track of what's what when your queries grow
 more complicated. Note that a query term like ~{:count 2, :ent-name :admin}~ is
 invalid and will result in an exception, as you can't have more than two ents
 with the same name.
@@ -62,6 +62,6 @@ You can add as many query terms to an ent type as you want:
 #+BEGIN_SRC clojure
 (defn ex-03
   []
-  (dc/add-ents {:schema schema} {:post [{:count 3}
-                                        {:ent-name :most-favorited-post}]}))
+  (dc/add-ents potato-db {:post [{:count 3}
+                                 {:ent-name :most-favorited-post}]}))
 #+END_SRC
