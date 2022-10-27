@@ -25,7 +25,7 @@ update our `potato-schema` and `potato-db` to use them:
 (def potato-schema
   {:user  {:prefix   :u
            :generate {:schema User}}
-   :topic {:prefix    :dj
+   :topic {:prefix    :t
            :generate  {:schema Topic}
            :relations {:owner-id [:user :id]}}})
 
@@ -106,4 +106,18 @@ generate more random data to be inserted:
 ;; =>
 {:u0 {:id 85793, :username "nohohank"}
  :u1 {:id 2, :username "bartleby"}}
+#+END_SRC
+
+* Dependencies are automatically generated
+
+Just as ent dependencies are automatically added to a potato-db, generating data
+for a query will generate the data for all implicitly required records:
+
+#+BEGIN_SRC clojure
+(defn ex-04
+  []
+  (dc/generate potato-db {:topic [{:count 1}]}))
+
+{:t0 {:id 4, :owner-id 40034, :name "Q"}
+ :u0 {:id 40034, :username "EK8g11"}}
 #+END_SRC
