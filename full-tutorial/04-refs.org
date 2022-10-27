@@ -23,6 +23,8 @@ users? Here's how you could do that:
                                  {:refs {:owner-id :my-own-sweet-user}}]}))
 #+END_SRC
 
+* The ~:refs~ key in a query term
+
 What's new in this example is the map ~{:refs {:owner-id :my-own-sweet-user}}~.
 It resulted in a post, ~:p0~, referring to a ~:user~ ent named
 ~:my-own-sweet-user~ instead of ~:u0~. ~:p1~ refers to ~:u0~, as we've seen
@@ -34,19 +36,21 @@ In the ~potato-schema~, ~:post~ includes this relations definition:
 :relations {:owner-id [:user :id]}
 #+END_SRC
 
-This means, /a ~:post~ refers to a user via the ~:owner-id~ attribute/. Remember
-that queries are essentially telling datapotato, /generate the minimal ent-db
-necessary for me to retrieve the ents I've specified/, so when you call the
-~add-ents~ function and instruct datapotato to generate a ~:post~, its default
-behavior is to satisfy this schema definition by creating a ~:user~ and naming
-it according to its default naming system.
+This means, /a ~:post~ refers to a user via the ~:owner-id~ attribute/. Queries
+are essentially telling datapotato, /generate the minimal ent-db necessary for
+me to retrieve the ents I've specified/, so when you call the ~add-ents~
+function and instruct datapotato to generate a ~:post~, its default behavior is
+to satisfy this schema definition by creating a ~:user~ and naming it according
+to its default naming system.
 
 Internally, the ent db tracks that the ~:post~ refers to a ~:user~ via the
-~:owner-id~ attribute, and when your query includes the option ~{:refs
-{:owner-id :my-own-sweet-user}}~, you're saying, /I want the user that
-~:owner-id~ refers to to be named ~:my-own-sweet-user~/. One reason you might do
-this would be to write a test ensuring that users can't modify each others'
-posts.
+~:owner-id~ attribute, and when you have a query term that includes the
+key/value pair ~:refs {:owner-id :my-own-sweet-user}~, you're saying, /I want
+the user that ~:owner-id~ refers to to be named ~:my-own-sweet-user~/. One
+reason you might do this would be to write a test ensuring that users can't
+modify each others' posts.
+
+* More complicated ~:refs~ scenario
 
 If you look back at the schema for this section, you'll notice it introduced a
 new ent type, ~:topic~, and ~:post~s reference ~:topic~s. What if you wanted to
@@ -93,7 +97,9 @@ should refer to the ~:topic~ named ~:t1~. We specified the ~:t1~ here because we
 know that Datapotato's naming system will produce that name for the second
 ~:topic~ specified in the query.
 
-The point of all this is that you can rely on Datapotato's naming system to
+* Naming ents explicitly
+
+The point of all this is that you can rely on datapotato's naming system to
 reliably and concisely establish the properties and relations of the ent db you
 want to generate. If you don't want to keep track of Datapotato's implicit
 names, you can name things explicitly:
@@ -107,3 +113,18 @@ names, you can name things explicitly:
                           :post  [{:refs {:topic :tl0}}
                                   {:refs {:topic :tl1}}]}))
 #+END_SRC
+
+* Omitting ents with ~::dc/omit~
+
+What if you want to create a ~:topic~, but you don't want to create the ~:user~
+it refers to? In that case, you have to override datapotato's default behavior
+with ~:datapotato.core/omit~:
+
+#+BEGIN_SRC clojure
+(defn ex-04
+  []
+  (dc/add-ents potato-db {:topic [{:refs {:owner-id ::dc/omit}}]}))
+#+END_SRC
+
+~::dc/omit~ prevents the referenced ent from even being created in the ent db.
+It's as if the ~:owner-id~ relation didn't exist in the potato schema.
