@@ -1,0 +1,109 @@
+We now know how to add ents to a potato db, but that's not enough for test
+fixtures. We need to generate data that can get inserted into a database.
+
+* Configuring your potato-db for data generation
+
+To do that, we need to introduce schemas for generating data, and we need to
+update our `potato-schema` and `potato-db` to use them:
+
+#+BEGIN_SRC clojure
+(ns donut.datapotato-tutorial.06
+  (:require [donut.datapotato.core :as dc]
+            [malli.generator :as mg]))
+
+(def User
+  [:map
+   [:id pos-int?]
+   [:username string?]])
+
+(def Topic
+  [:map
+   [:id pos-int?]
+   [:owner-id pos-int?]
+   [:name string?]])
+
+(def potato-schema
+  {:user  {:prefix   :u
+           :generate {:schema User}}
+   :topic {:prefix    :dj
+           :generate  {:schema Topic}
+           :relations {:owner-id [:user :id]}}})
+
+(def potato-db
+  {:schema   potato-schema
+   :generate {:generator mg/generate}})
+#+END_SRC
+
+Here, we're using [[https://github.com/metosin/malli][malli]] to define schemas and generate data. You could also use
+clojure.spec or [[https://github.com/plumatic/schema][plumatic schema]]. We've updated the ~potato-schema~ to include a
+~:generate~ key. This is where you place entity-type configuration for data
+generation. The ~:schema~ key tells datapotato which malli schema to use, but
+you could also add a ~:generator~ key if you want to configure a generator
+function separately from the "global" one.
+
+The ~:generate~ key in ~potato-db~ is where you define the global generator
+function. The generator function should take one argument. When the generator
+function gets called, it gets passed the ~[:generate :schema]~ value for an
+entity type.
+
+* Generating data with the ~datapotato.core/generate~ function
+
+You generate data by calling the function ~datapotato.core/generate~, passing it
+a ~potato-db~ and a query:
+
+#+BEGIN_SRC clojure
+(defn ex-01
+  []
+  (dc/generate potato-db {:user [{:count 1}]}))
+#+END_SRC
+
+This will generate a single user:
+
+#+BEGIN_SRC clojure
+(ex-01)
+{:u0 {:id 139, :username "Yp8BGKp6rM57xl8reh3h9xc534b4"}}
+#+END_SRC
+
+Internally, datapotato adds the ent ~:u01~ to the potato db. Then it "visits"
+the ent, using the data associated with it to generate a map. (More on visiting
+in the next section). When the ent gets visited, datapotato can look up what
+ent-type it is (~:user~) and from there look up the ~[:generate :schema]~ for
+the ent. It passes that to the ~:generator~ function, ~mg/generate~, and voila -
+a map is born.
+
+* Setting data
+
+Sometimes you want to specify values for generated data. You can do that like
+so:
+
+#+CAPTION:
+#+BEGIN_SRC clojure
+(defn ex-02
+  []
+  (dc/generate potato-db {:user [{:count 1
+                                  :set   {:username "nohohank"}}]}))
+(ex-02)
+;; =>
+{:u0 {:id 8648164, :username "nohohank"}}
+#+END_SRC
+
+Here, we're explicitly setting the ~:username~ to ~"nohohank"~ instead of using
+a randomly generated value.
+
+* Progressive generation
+
+In the same way you can progressively add more ents, you can progressively
+generate more random data to be inserted:
+
+#+BEGIN_SRC clojure
+(defn ex-03
+  []
+  (let [result (dc/generate potato-db {:user [{:count 1
+                                               :set   {:username "nohohank"}}]})]
+    (dc/generate result {:user [{:count 1
+                                 :set   {:username "bartleby"}}]})))
+(ex-03)
+;; =>
+{:u0 {:id 85793, :username "nohohank"}
+ :u1 {:id 2, :username "bartleby"}}
+#+END_SRC
