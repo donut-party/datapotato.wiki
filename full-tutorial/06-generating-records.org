@@ -121,3 +121,22 @@ for a query will generate the data for all implicitly required records:
 {:t0 {:id 4, :owner-id 40034, :name "Q"}
  :u0 {:id 40034, :username "EK8g11"}}
 #+END_SRC
+
+* Omitting depencies
+
+If you want to generate a ~:topic~ without generating the corresponding ~:user~,
+you would do that like this:
+
+#+CAPTION:
+#+BEGIN_SRC clojure
+(defn ex-05
+  []
+  (dc/generate potato-db {:topic [{:count 1
+                                   :refs  {:owner-id ::dc/omit}}]}))
+;;=>
+{:t0 {:id 6412307, :name "82D8m039P8l3T97nzv0mj7l88cGgu"}}
+#+END_SRC
+
+As you saw in an earlier section, ~::dc/omit~ causes datapotato to act as if a
+relation doesn't exist. In this case, we're telling datapotato to act as if a
+~:topic~ has not relationship to a ~:user~ via its ~:owner-id~ key.

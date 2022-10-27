@@ -1,0 +1,97 @@
+Let's say the forum you're building stores a user's favorite posts as a vector
+of foreign keys, like this:
+
+#+BEGIN_SRC clojure
+{:username "birb"
+ :favorite-ids [1 2 3 4]}
+#+END_SRC
+
+Here's how you'd model this in Datapotato:
+
+#+BEGIN_SRC clojure
+(ns donut.datapotato-tutorial.08
+  (:require [donut.datapotato.core :as sm]
+            [malli.generator :as mg]))
+
+(def User
+  [:map
+   [:id pos-int?]
+   [:favorite-ids [:vector pos-int?]]])
+
+(def Topic
+  [:map
+   [:id pos-int?]])
+
+(def potato-schema
+  {:user  {:prefix      :u
+           :generate    {:schema User}
+           :relations   {:favorite-ids [:topic :id]}
+           :constraints {:favorite-ids #{:coll}}}
+   :topic {:prefix   :t
+           :generate {:schema Topic}}})
+
+(def potato-db
+  {:schema potato-schema})
+#+END_SRC
+
+There's our buddy ~:constraints~ again :) This time the constraint is ~:coll~.
+
+#+BEGIN_SRC clojure
+(defn ex-01
+  []
+  (dc/generate potato-db {:user [{:count 1}]}))
+
+(ex-01) ;; =>
+{:t0 {:id 6}
+ :u0 {:id 9, :favorite-ids [6]}}
+#+END_SRC
+
+Datapotato generated a topic with ~:id~ 6, and sure enough you can see that the
+value of ~:favorite-ids~ is a vector containing the topic's ~:id~. But what if
+you want to generate multiple topics? Here's how you'd do that:
+
+#+BEGIN_SRC clojure
+(defn ex-02
+  []
+  (dc/generate potato-db {:user [{:refs {:favorite-ids 3}}]}))
+(ex-02)
+;; =>
+{:p0 {:id 6}
+ :p1 {:id 21}
+ :p2 {:id 8}
+ :u0 {:id 1
+      :favorite-ids [6 21 8]}}
+#+END_SRC
+
+And boom goes the dynamite. The key here is the map ~{:refs {:favorite-ids
+3}}~ - this tells Datapotato that this user will have 3 ~:favorite-ids~.
+
+You might be wondering, what happens if you generate 2 separate users, each with
+3 ~:favorite-ids~? Well my friend, wonder no more. Here we're merely adding ents
+to the potato-db, not generating test data for them:
+
+#+BEGIN_SRC clojure
+(defn ex-03
+  []
+  (dc/view (dc/add-ents potato-db
+                        {:user [{:refs {:count 2
+                                        :favorite-ids 3}}]})))
+(ex-03)
+#+END_SRC
+
+![](../.gitbook/assets/multi-coll.png)
+
+Both users reference the same topics because Datapotato generates the minimum
+data necessary to satisfy the query. You can also "manually" specify the ents
+you want to reference:
+
+#+BEGIN_SRC clojure
+(defn ex-04
+  []
+  (dc/view (dc/add-ents potato-db
+                        {:user [[1 {:refs {:favorite-ids [:my-p0 :my-p1]}}]
+                                [1 {:refs {:favorite-ids [:my-p2 :my-p3]}}]]})))
+(ex-04)
+#+END_SRC
+
+![](../.gitbook/assets/multi-coll-custom.png)

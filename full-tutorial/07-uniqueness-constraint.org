@@ -1,0 +1,74 @@
+If you're building a forum and want people to be able to like posts, you
+probably don't want to allow people to like the same post twice. If your schema
+is something like this:
+
+| *like*    |
+| --------- |
+| ~post-id~ |
+| ~user-id~ |
+
+Then you probably have a constraint such that you can't have two records with
+the same ~post-id~ and ~user-id~. How do you model this in datapotato? So far,
+we've seen schemas like this:
+
+#+BEGIN_SRC clojure
+(ns donut.datapotato-tutorial.10
+  (:require [donut.datapotato.core :as dc]))
+
+(def bad-schema
+  {:user {:prefix :u}
+   :post {:prefix :p}
+   :like {:prefix      :l
+          :spec        ::like
+          :relations   {:post-id       [:post :id]
+                        :created-by-id [:user :id]}}})
+#+END_SRC
+
+If you use this to generate ents, you'll end up in a disappointing situation:
+
+#+BEGIN_SRC clojure
+(defn ex-01
+  []
+  (dc/view (dc/add-ents {:schema bad-schema} {:like [[3]]})))
+(ex-01)
+#+END_SRC
+
+![likes all reference the same post and user](../.gitbook/assets/bad-schema.png)
+
+All the likes reference the same ~:post~ (~:p0~) and ~:user~ (~:u0~). This
+happens because datapotato generates the minimal data needed to satisfy a
+query.
+
+To get datapotato to generate data that your database will accept, you introduce
+a /uniqueness constraint/ in the schema:
+
+#+BEGIN_SRC clojure
+(def good-schema
+  {:user {:prefix :u}
+   :post {:prefix :p}
+   :like {:prefix      :l
+          :spec        ::like
+          :relations   {:post-id       [:post :id]
+                        :created-by-id [:user :id]}
+          :constraints {:created-by-id #{:uniq}}}})
+#+END_SRC
+
+Notice the ~:constraints~ key at the bottom of the schema. This tells
+Datapotato, "The ~:created-by-id~ relation of every ~:like~ should refer to a
+unique ~:user~. If you generate multiple ~:like~s, generate new ~:user~s too
+until each like refers to a differ ~:user~."
+
+This schema will generate a graph that will satisfy your database's constraints:
+
+#+BEGIN_SRC clojure
+(defn ex-02
+  []
+  (dc/view (dc/add-ents {:schema good-schema} {:like [[3]]})))
+(ex-02)
+#+END_SRC
+
+![a happy graph](../.gitbook/assets/good-schema.png)
+
+You could have instead added the ~:uniq~ constraint to ~:post-id~, and it would
+have generated new ~:post~s instead of ~:user~s. Give it a try :) Or, try adding
+the constraint to both ~:post-id~ and ~:created-by-id~.
