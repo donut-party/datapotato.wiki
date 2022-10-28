@@ -22,7 +22,14 @@ records we want to insert. That graph (plus the schema used to construct the
 graph) is stored in a Clojure map that we refer to as the /potato db/. One way
 to look at this is that datapotato first populates its internal graph "database"
 (using that term very loosely) with data that it can then use to populate the
-real database you're using for your tests.
+real database you're using for your tests. You can visualize the graph with
+~sc/view~:
+
+#+begin_src clojure
+(sc/view (ex-01))
+#+end_src
+
+[[file:../images/01-visualize.svg][visualize a graph]]
 
 In the example above, you're using ~dc/add-ents~ to perform a fundamental
 datapotato operation: adding an /ent graph/ to a potato db. The function takes
@@ -99,8 +106,7 @@ as well as you can get a better idea of what they do.
 It's unlikely that you'll need to call the ~add-ents~ function directly.
 Instead, you'll work with the ~generate~ and ~insert~ functions, which call
 ~add-ents~ for you. Knowing about this lower-level details equips you to
-~add-ents~ works will equip you for exploring the rest of the lower-level
-details.
+~add-ents~ works
 
 Adding ents to a potato db is the first step whenever you're using datapotato,
 even if that step is taken internally by one of datapotato's helpers. The two

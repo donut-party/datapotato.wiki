@@ -302,11 +302,18 @@ unique:
 
 ## Testing Random Data
 
-Nubanks [matcher combinators](https://github.com/nubank/matcher-combinators)
+Nubank's [matcher combinators](https://github.com/nubank/matcher-combinators)
 library is useful for testing random data where you care more about the
 properties of the data than the exact values.
+
+## Using dbxray to generate schemas
 
 ## Next steps
 
 * See [[database integration]] for instructions on working with datomic,
   next-jdbc, xtdb, or the database of your choice
+* [[01 Potato DB]] is the entrypoint for a tutorial that explains datapotato
+  from the ground up and covers less-frequent use cases
+* [[Visiting Functions]] explains how datapotato at its core is actually a tool
+  for generating and traversing graphs, and how the tools for working with test
+  fixtures are built on top of that
