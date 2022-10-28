@@ -1,0 +1,85 @@
+Some databases allow you to have what I call /polymorphic references/. For
+example, with a datomic you can have an attribute of type ~:db.type/ref~ that
+can point to any entity. Even with relational databases you can mimic this
+behavior by using multiple columns to encode a reference (one for the foreign
+table, one for the foreign id) as opposed to using an actual foreign key.
+
+datapotato lets you specify polymorphic relationships. In the example below, we
+have a ~:watch~ that can refer to either a ~:topic~ or a ~:post~ - modeling a
+scenario where a user can get notified on new posts to a ~:topic~, or new
+replies to a ~:post~:
+
+#+CAPTION:
+#+BEGIN_SRC clojure
+(ns donut.datapotato-tutorial.09
+  (:require [donut.datapotato.core :as dc]
+            [malli.generator :as mg]))
+
+(def User
+  [:map
+   [:id pos-int?]])
+
+(def Topic
+  [:map
+   [:id pos-int?]])
+
+(def Post
+  [:map
+   [:id pos-int?]])
+
+(def Watch
+  [:map
+   [:watcher-id pos-int?]
+   [:watched-id pos-int?]])
+
+(def potato-schema
+  {:user  {:prefix   :u
+           :generate {:schema User}}
+   :topic {:prefix    :t
+           :generate  {:schema Topic}
+           :relations {:owner-id [:user :id]}}
+   :post  {:prefix    :p
+           :generate  {:schema Post}
+           :relations {:owner-id [:user :id]
+                       :topic-id [:topic :id]}}
+   :watch {:prefix    :w
+           :generate  {:schema Watch}
+           :relations {:watcher-id [:user :id]
+                       :watched-id #{[:topic :id]
+                                     [:post :id]}}}})
+
+(def potato-db
+  {:schema   potato-schema
+   :generate {:generator mg/generate}})
+
+(defn ex-01
+  []
+  ;; generate a watch for a post
+  (dc/generate potato-db {:watch {:ref-types {:watched-id :post}}}))
+
+(defn ex-02
+  []
+  ;; generate a watch for a topic
+  (dc/generate potato-db {:watch {:ref-types {:watched-id :topic}}}))
+
+(ex-01)
+;; =>
+{:p0 {:id 94, :topic-id 109805, :owner-id 4716460},
+ :t0 {:id 109805, :owner-id 4716460},
+ :u0 {:id 4716460},
+ :w0 {:watcher-id 4716460, :watched-id 94}}
+
+(ex-02)
+;; =>
+{:t0 {:id 20921, :owner-id 1848063},
+ :u0 {:id 1848063},
+ :w0 {:watcher-id 1848063, :watched-id 20921}}
+#+END_SRC
+
+The ~:watch~ ent-type has a relation, ~:watcher-id~, which is a polymorphic
+reference. It can reference either a ~:topic~, in which case its value should be
+the :topic's ~:id~, or it can reference a ~:post~, in which case its value
+should be the :post's ~:id~.
+
+You specify what the ~:watch~ should reference at query type using the
+~:ref-types~ key.
