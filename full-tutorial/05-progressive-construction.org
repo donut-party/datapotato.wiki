@@ -37,7 +37,6 @@ first argument to further calls to ~add-ents~:
     (dc/view potato-db-2)))
 
 (ex-01)
-
 #+END_SRC
 
 Additional calls to ~add-ents~ are additive; they will never alter existing
@@ -45,7 +44,7 @@ ents, and will only add new ents. The first call, ~(dc/add-ents {:schema schema}
 {:topic [{:count 1}]})~, produces a ~:topic~ named ~:t0~ referencing a ~:user~
 named ~:u0~:
 
-![](../.gitbook/assets/progressive.png)
+[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/05-ex-01.svg]]
 
 That potato db is passed to the next call:
 
@@ -71,3 +70,6 @@ relationships with the ~:refs~ query option.
 
 In the next couple sections, you'll learn about how datapotato uses
 /visitation/ to generate and insert business data.
+
+- *[[04-refs][Prev: 04 Refs]]*
+- *[[06-generating-records][Next: 06 Generating Records]]*
