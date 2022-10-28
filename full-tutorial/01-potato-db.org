@@ -22,25 +22,17 @@ records we want to insert. That graph (plus the schema used to construct the
 graph) is stored in a Clojure map that we refer to as the /potato db/. One way
 to look at this is that datapotato first populates its internal graph "database"
 (using that term very loosely) with data that it can then use to populate the
-real database you're using for your tests. You can visualize the graph with
-~sc/view~:
+real database you're using for your tests.
 
-#+begin_src clojure
-(sc/view (ex-01))
-#+end_src
-
-[[file:../images/01-visualize.svg][visualize a graph]]
-
-In the example above, you're using ~dc/add-ents~ to perform a fundamental
+In ~ex-01~, you're using ~dc/add-ents~ to perform a fundamental
 datapotato operation: adding an /ent graph/ to a potato db. The function takes
 two arguments: a /potato-db/ and a /query/ to generate ents. (Queries are
 covered in section 03 of the tutorial). An /ent/ is a node in this graph, and it
 corresponds to a record to be inserted. In this case, we generated three ~:user~
 ents, which will later allow us to insert three user records in your test db.
 
-The map ~{:schema potato-schema}~ is a valid potato db. It's an potato db with
-no ents added. ~dc/add-ents~ generates the ent graph, and returns a new potato
-db:
+The map ~{:schema potato-schema}~ is a valid potato db. It's a potato db with no
+ents added. ~dc/add-ents~ generates the ent graph, and returns a new potato db:
 
 #+BEGIN_SRC clojure
 (ex-01) ;=>
@@ -78,9 +70,16 @@ from you: it's entirely possible you'll want to use one of loom's many useful
 graph functions to interact with the potato db's data. You might, for instance,
 want to render the graph as an image. Try this in your REPL:
 
-#+BEGIN_SRC clojure
-(lio/view (:data (ex-01)))
-#+END_SRC
+#+begin_src clojure
+(dc/view (ex-01))
+#+end_src
+
+[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/01-visualize.svg]]
+
+~dc/view~ is an alias for the function ~loom.io/view~. From the visualization
+you can see that the ent graph includes nodes for the ents that are generated as
+well as their types. In this image the ~:user~ node is for the ent type, and the
+nodes ~:u0~, ~:u1~, and ~:u2~ are the ent nodes.
 
 While it's useful to know that datapotato's ent graph is implemented using loom,
 if you're using datapotato in the REPL then viewing the entire raw loom graph is
