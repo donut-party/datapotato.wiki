@@ -73,13 +73,12 @@ to the potato-db, not generating test data for them:
 #+BEGIN_SRC clojure
 (defn ex-03
   []
-  (dc/view (dc/add-ents potato-db
-                        {:user [{:refs {:count 2
-                                        :favorite-ids 3}}]})))
-(ex-03)
+  (dc/add-ents potato-db
+               {:user [{:refs {:count 2
+                               :favorite-ids 3}}]}))
 #+END_SRC
 
-![](../.gitbook/assets/multi-coll.png)
+[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/08-ex-03.svg]]
 
 Both users reference the same topics because Datapotato generates the minimum
 data necessary to satisfy the query. You can also "manually" specify the ents
@@ -88,10 +87,13 @@ you want to reference:
 #+BEGIN_SRC clojure
 (defn ex-04
   []
-  (dc/view (dc/add-ents potato-db
-                        {:user [[1 {:refs {:favorite-ids [:my-p0 :my-p1]}}]
-                                [1 {:refs {:favorite-ids [:my-p2 :my-p3]}}]]})))
-(ex-04)
+  (dc/add-ents potato-db
+               {:user [[1 {:refs {:favorite-ids [:my-p0 :my-p1]}}]
+                       [1 {:refs {:favorite-ids [:my-p2 :my-p3]}}]]}))
 #+END_SRC
 
-![](../.gitbook/assets/multi-coll-custom.png)
+[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/08-ex-04.svg]]
+
+
+- *[[07-uniqueness-constraint][Prev: 07 Uniqueness Constraint]]*
+- *[[09-polymorphic-like][Next: 09 Polymorphic Like]]*
