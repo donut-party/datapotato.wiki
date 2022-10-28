@@ -88,3 +88,5 @@ You specify what the ~:watch~ should reference at query type using the
 
 This should cover everything you need to know to generate some of the more
 complex use cases that datapotato can handle.
+
+- *[[08-collect-constraint][Prev: 08 Collect Constraint]]*
