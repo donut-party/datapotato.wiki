@@ -71,3 +71,6 @@ You can add as many query terms to an ent type as you want:
 #+END_SRC
 
 [[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/03-ex-03.svg]]
+
+- *[[02-schemas][Prev: 02 Schemas]]*
+- *[[04-refs][Next: 03 Refs]]*

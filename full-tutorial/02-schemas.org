@@ -68,3 +68,6 @@ an ~:invalid-user~ ent type and write code that would insert the data for those
 ents into your ~user~ table (how to do this will be clear by the end of the
 tutorial). Ent type names are not in any way magical, you should use whatever
 names are most convenient for you.
+
+- *[[01-potato-db][Prev: 01 Potato DB]]*
+- *[[03-queries][Next: 03 Queries]]*

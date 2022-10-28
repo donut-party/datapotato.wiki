@@ -23,6 +23,8 @@ users? Here's how you could do that:
                                  {:refs {:owner-id :my-own-sweet-user}}]}))
 #+END_SRC
 
+[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/04-ex-01.svg]]
+
 * The ~:refs~ key in a query term
 
 What's new in this example is the map ~{:refs {:owner-id :my-own-sweet-user}}~.
@@ -65,6 +67,8 @@ user? Here's how you could do that:
                           :post  [{:count 1}
                                   {:refs  {:topic-id :t1}}]}))
 #+END_SRC
+
+[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/04-ex-02.svg]]
 
 Before reading the explanation of how this works, indulge the educator in me and
 take a moment to write or say your own explanation. Quizzing yourself like this
@@ -114,6 +118,8 @@ names, you can name things explicitly:
                                   {:refs {:topic :tl1}}]}))
 #+END_SRC
 
+[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/04-ex-03.svg]]
+
 * Omitting ents with ~::dc/omit~
 
 What if you want to create a ~:topic~, but you don't want to create the ~:user~
@@ -126,5 +132,10 @@ with ~:datapotato.core/omit~:
   (dc/add-ents potato-db {:topic [{:refs {:owner-id ::dc/omit}}]}))
 #+END_SRC
 
+[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/04-ex-04.svg]]
+
 ~::dc/omit~ prevents the referenced ent from even being created in the ent db.
 It's as if the ~:owner-id~ relation didn't exist in the potato schema.
+
+- *[[03-queries][Prev: 03 Queries]]*
+- *[[05-progressive-construction][Next: 05 Progressive Construction]]*
