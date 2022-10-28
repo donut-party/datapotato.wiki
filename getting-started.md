@@ -308,6 +308,11 @@ properties of the data than the exact values.
 
 ## Using dbxray to generate schemas
 
+[dbxray](https://github.com/donut-power/dbxray) is a library that can generate
+malli schemas, clojure.spec specs, and potato schemas by inspecting a database
+if you can connect to it with next-jdbc. It could save you some time getting
+started!
+
 ## Next steps
 
 * See [[database integration]] for instructions on working with datomic,
