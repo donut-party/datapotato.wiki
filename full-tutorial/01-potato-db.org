@@ -113,4 +113,4 @@ main ingredients for building a potato db are the /query/ and /potato schema/.
 In the next section, we'll explain how schemas work, and section 3 will explain
 queries.
 
-[[02-schemas][*Next: 02 Schemas*]]
+*[[02-schemas][Next: 02 Schemas]]*
