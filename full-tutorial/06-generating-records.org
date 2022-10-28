@@ -140,3 +140,6 @@ you would do that like this:
 As you saw in an earlier section, ~::dc/omit~ causes datapotato to act as if a
 relation doesn't exist. In this case, we're telling datapotato to act as if a
 ~:topic~ has not relationship to a ~:user~ via its ~:owner-id~ key.
+
+- *[[05-progressive-construction][Prev: 05 Progressive Construction]]*
+- *[[07-uniqueness-constraint][Next: 07 Uniqueness Constraint]]*
