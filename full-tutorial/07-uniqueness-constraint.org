@@ -29,11 +29,11 @@ If you use this to generate ents, you'll end up in a disappointing situation:
 #+BEGIN_SRC clojure
 (defn ex-01
   []
-  (dc/view (dc/add-ents {:schema bad-schema} {:like [[3]]})))
+  (dc/add-ents {:schema bad-schema} {:like [[3]]}))
 (ex-01)
 #+END_SRC
 
-![likes all reference the same post and user](../.gitbook/assets/bad-schema.png)
+[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/07-ex-01.svg]]
 
 All the likes reference the same ~:post~ (~:p0~) and ~:user~ (~:u0~). This
 happens because datapotato generates the minimal data needed to satisfy a
@@ -67,8 +67,11 @@ This schema will generate a graph that will satisfy your database's constraints:
 (ex-02)
 #+END_SRC
 
-![a happy graph](../.gitbook/assets/good-schema.png)
+[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/07-ex-02.svg]]
 
 You could have instead added the ~:uniq~ constraint to ~:post-id~, and it would
 have generated new ~:post~s instead of ~:user~s. Give it a try :) Or, try adding
 the constraint to both ~:post-id~ and ~:created-by-id~.
+
+- *[[06-generating-records][Prev: 06 Generating Records]]*
+- *[[08-collect-constraint][Next: 08 Collect Constraint]]*
