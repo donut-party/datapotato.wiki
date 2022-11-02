@@ -35,7 +35,7 @@ should match datapotato's version number.
 
 Next, you'll want to include the following namespaces in your test namespace:
 
-```
+```clojure
 [donut.datapotato.core :as dc]
 [donut.datapotato.next-jdbc :as dnj]
 [matcher-combinators.test] ;; optional
@@ -47,7 +47,7 @@ Next, you'll want to include the following namespaces in your test namespace:
 
 Then define a `potato-db`:
 
-```
+```clojure
 (def potato-db
   {:schema   potato-schema ;; <1>
    :generate {:generator mg/generate} ;; <2>
@@ -148,7 +148,7 @@ match datapotato's version number.
 
 Next, you'll want to include the following namespaces in your test namespace:
 
-```
+```clojure
 [datomic.api :as d]
 [donut.datapotato.core :as dc]
 [donut.datapotato.datomic :as dd]
@@ -223,7 +223,7 @@ dependencies. Its version number should match datapotato's version number.
 
 Next, you'll want to include the following namespaces in your test namespace:
 
-```
+```clojure
 [donut.datapotato.core :as dc]
 [donut.datapotato.xtdb :as dxtdb]
 [matcher-combinators.test] ;; optional
@@ -234,7 +234,7 @@ Next, you'll want to include the following namespaces in your test namespace:
 
 Then define a `potato-db`:
 
-```
+```clojure
 (def node-atom (atom nil)) <1>
 
 (def potato-db
