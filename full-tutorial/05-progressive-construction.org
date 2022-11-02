@@ -44,7 +44,7 @@ ents, and will only add new ents. The first call, ~(dc/add-ents {:schema schema}
 {:topic [{:count 1}]})~, produces a ~:topic~ named ~:t0~ referencing a ~:user~
 named ~:u0~:
 
-[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/05-ex-01.svg]]
+[[https://raw.githubusercontent.com/donut-party/datapotato/main/docs/tutorial/images/05-ex-01.svg]]
 
 That potato db is passed to the next call:
 

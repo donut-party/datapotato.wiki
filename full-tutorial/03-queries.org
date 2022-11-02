@@ -17,7 +17,7 @@ example:
   (dc/add-ents potato-db {:post [{:count 2}]}))
 #+END_SRC
 
-[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/03-ex-01.svg]]
+[[https://raw.githubusercontent.com/donut-party/datapotato/main/docs/tutorial/images/03-ex-01.svg]]
 
 In ~ex-01~, the query passed to ~dc/add-ents~ is ~{:post [{:count 2}]}~. This is
 like saying, /I want two ~:posts~. Create an ent-db with the minimum ents needed
@@ -53,7 +53,7 @@ the query term, as in ~ex-02~:
 (dc/view (ex-02))
 #+END_SRC
 
-[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/03-ex-02.svg]]
+[[https://raw.githubusercontent.com/donut-party/datapotato/main/docs/tutorial/images/03-ex-02.svg]]
 
 Here, you're naming a ~:user~ ent ~:admin~. This can help communicate intent to
 code readers and can help you keep track of what's what when your queries grow
@@ -70,7 +70,7 @@ You can add as many query terms to an ent type as you want:
                                  {:ent-name :most-favorited-post}]}))
 #+END_SRC
 
-[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/03-ex-03.svg]]
+[[https://raw.githubusercontent.com/donut-party/datapotato/main/docs/tutorial/images/03-ex-03.svg]]
 
 - *[[02-schemas][Prev: 02 Schemas]]*
 - *[[04-refs][Next: 03 Refs]]*

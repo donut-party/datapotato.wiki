@@ -23,7 +23,7 @@ generally useful for testing random data.
 ## next-jdbc
 
 [Example namespace showing how you can use the next-jdbc helper in
-tests](https://github.com/donut-power/datapotato/docs/examples/database_integrations/next_jdbc_example.clj)
+tests](https://github.com/donut-party/datapotato/docs/examples/database_integrations/next_jdbc_example.clj)
 
 ### Add a dependency
 
@@ -120,7 +120,7 @@ The default method for `get-inserted` will return the return value from
 record that exists in the database.
 
 [Consult the
-source](https://github.com/donut-power/datapotato/blob/main/datapotato-next-jdbc/src/donut/datapotato/next_jdbc.clj)
+source](https://github.com/donut-party/datapotato/blob/main/datapotato-next-jdbc/src/donut/datapotato/next_jdbc.clj)
 to see how `get-inserted` is dispatched and what arguments it takes.
 
 ### Write tests

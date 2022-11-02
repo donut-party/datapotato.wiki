@@ -33,7 +33,7 @@ If you use this to generate ents, you'll end up in a disappointing situation:
 (ex-01)
 #+END_SRC
 
-[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/07-ex-01.svg]]
+[[https://raw.githubusercontent.com/donut-party/datapotato/main/docs/tutorial/images/07-ex-01.svg]]
 
 All the likes reference the same ~:post~ (~:p0~) and ~:user~ (~:u0~). This
 happens because datapotato generates the minimal data needed to satisfy a
@@ -67,7 +67,7 @@ This schema will generate a graph that will satisfy your database's constraints:
 (ex-02)
 #+END_SRC
 
-[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/07-ex-02.svg]]
+[[https://raw.githubusercontent.com/donut-party/datapotato/main/docs/tutorial/images/07-ex-02.svg]]
 
 You could have instead added the ~:uniq~ constraint to ~:post-id~, and it would
 have generated new ~:post~s instead of ~:user~s. Give it a try :) Or, try adding

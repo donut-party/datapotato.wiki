@@ -78,7 +78,7 @@ to the potato-db, not generating test data for them:
                                :favorite-ids 3}}]}))
 #+END_SRC
 
-[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/08-ex-03.svg]]
+[[https://raw.githubusercontent.com/donut-party/datapotato/main/docs/tutorial/images/08-ex-03.svg]]
 
 Both users reference the same topics because Datapotato generates the minimum
 data necessary to satisfy the query. You can also "manually" specify the ents
@@ -92,7 +92,7 @@ you want to reference:
                        [1 {:refs {:favorite-ids [:my-p2 :my-p3]}}]]}))
 #+END_SRC
 
-[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/08-ex-04.svg]]
+[[https://raw.githubusercontent.com/donut-party/datapotato/main/docs/tutorial/images/08-ex-04.svg]]
 
 
 - *[[07-uniqueness-constraint][Prev: 07 Uniqueness Constraint]]*

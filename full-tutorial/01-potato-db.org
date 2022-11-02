@@ -1,5 +1,5 @@
 In this section you'll learn about the potato db, which is central to how
-datapotato works. To start, open [[https://github.com/donut-power/datapotato/blob/main/docs/tutorial/donut/datapotato_tutorial/01.clj][donut.datapotato-tutorial.01]]. It looks like
+datapotato works. To start, open [[https://github.com/donut-party/datapotato/blob/main/docs/tutorial/donut/datapotato_tutorial/01.clj][donut.datapotato-tutorial.01]]. It looks like
 this:
 
 #+BEGIN_SRC clojure
@@ -74,7 +74,7 @@ want to render the graph as an image. Try this in your REPL:
 (dc/view (ex-01))
 #+end_src
 
-[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/01-visualize.svg]]
+[[https://raw.githubusercontent.com/donut-party/datapotato/main/docs/tutorial/images/01-visualize.svg]]
 
 ~dc/view~ is an alias for the function ~loom.io/view~. From the visualization
 you can see that the ent graph includes nodes for the ents that are generated as

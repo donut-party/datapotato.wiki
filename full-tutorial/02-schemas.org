@@ -52,7 +52,7 @@ out that you need to create a user; datapotato can infer that.
 (dc/add-ents {:schema schema} {:post [[2]]})
 #+END_SRC
 
-[[https://raw.githubusercontent.com/donut-power/datapotato/main/docs/tutorial/images/02-added-ents.svg]]
+[[https://raw.githubusercontent.com/donut-party/datapotato/main/docs/tutorial/images/02-added-ents.svg]]
 
 You don't explicitly specify that a ~:user~ should be created, but datapotato
 knows to add one because the ~:post~ ent type's ~:relations~ key specifies that
