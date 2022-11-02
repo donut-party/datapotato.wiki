@@ -187,7 +187,7 @@ Then define a `potato-db`:
 3. See [[Getting Started]] for data generation config details
 4. We call the helper `donut.datapotato.datomic/insert` to insert records
 5. `:get-connection` is a function that takes the potato-db as its argument and
-   that should return a JDBC connection. The `with-fixtures` macro binds the
+   that should return a datomic connection. The `with-fixtures` macro binds the
    `dc/*connection*` dynamic var to the value returned by `:get-connection`.
 6. You can write a `:setup` function to set up your datomic db.
 
@@ -254,7 +254,7 @@ Then define a `potato-db`:
 3. See [[Getting Started]] for data generation config details
 4. We call the helper `donut.datapotato.xtdb/insert` to insert records
 5. `:get-connection` is a function that takes the potato-db as its argument and
-   that should return a JDBC connection. The `with-fixtures` macro binds the
+   that should return an XTDB node. The `with-fixtures` macro binds the
    `dc/*connection*` dynamic var to the value returned by `:get-connection`.
    Here, the "connection" is an XTDB in-memory node.
 
