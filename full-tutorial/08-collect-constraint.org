@@ -96,4 +96,4 @@ you want to reference:
 
 
 - *[[07-uniqueness-constraint][Prev: 07 Uniqueness Constraint]]*
-- *[[09-polymorphic-like][Next: 09 Polymorphic Like]]*
+- *[[09-polymorphic-reference][Next: 09 Polymorphic Reference]]*
