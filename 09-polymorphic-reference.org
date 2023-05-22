@@ -90,4 +90,4 @@ This should cover everything you need to know to generate some of the more
 complex use cases that datapotato can handle.
 
 - *[[08-collection-constraint][Prev: 08 Collection Constraint]]*
-- *[[10-bind][Next: 10 Bind]]*
+- *[[10-binding][Next: 10 Binding]]*
