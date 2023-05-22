@@ -74,4 +74,4 @@ have generated new ~:post~s instead of ~:user~s. Give it a try :) Or, try adding
 the constraint to both ~:post-id~ and ~:created-by-id~.
 
 - *[[06-generating-records][Prev: 06 Generating Records]]*
-- *[[08-collect-constraint][Next: 08 Collect Constraint]]*
+- *[[08-collection-constraint][Next: 08 Collection Constraint]]*
