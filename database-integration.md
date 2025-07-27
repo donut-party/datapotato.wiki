@@ -149,7 +149,7 @@ match datapotato's version number.
 Next, you'll want to include the following namespaces in your test namespace:
 
 ```clojure
-[datomic.api :as d]
+[datomic.client.api :as d]
 [donut.datapotato.core :as dc]
 [donut.datapotato.datomic :as dd]
 [matcher-combinators.test] ;; optional
@@ -160,7 +160,13 @@ Next, you'll want to include the following namespaces in your test namespace:
 Then define a `potato-db`:
 
 ```clojure
-(def uri "datomic:mem://datapotato-test") ;; <1>
+ ;; <1>
+(def client (d/client {:server-type :datomic-local
+                       :storage-dir :mem
+                       :system      "dev"}))
+
+(def db-arg-map {:db-name "datapotato-test"})
+
 (def potato-db
   {:schema   schema ;; <2>
    :generate {:generator mg/generate} ;; <3>
@@ -169,9 +175,9 @@ Then define a `potato-db`:
 
               :get-connection ;; <5>
               (fn get-connection [_]
-                (d/delete-database uri)
-                (d/create-database uri)
-                (d/connect uri))
+                (d/delete-database client db-arg-map)
+                (d/create-database client db-arg-map)
+                (d/connect client db-arg-map))
 
               :setup ;; <6>
               (fn setup [{:keys [fixtures]}]
